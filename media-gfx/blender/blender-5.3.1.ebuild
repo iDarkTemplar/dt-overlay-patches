@@ -68,6 +68,7 @@ RDEPEND="${PYTHON_DEPS}
 	dev-cpp/glog:=[gflags(+)]
 	dev-libs/boost:=[nls?]
 	>=dev-libs/imath-3.1.7:=
+	dev-libs/jolt-physics
 	$(python_gen_cond_dep '
 		dev-python/cattrs[${PYTHON_USEDEP}]
 		dev-python/cython[${PYTHON_USEDEP}]
@@ -201,7 +202,6 @@ PATCHES=(
 	"${FILESDIR}/${PN}-4.0.2-FindClang.patch"
 	"${FILESDIR}/${PN}-4.1.1-FindLLVM.patch"
 	"${FILESDIR}/${PN}-4.3.2-system-glog.patch"
-	"${FILESDIR}/${PN}-5.2.3-ffmpeg-compat.patch"
 )
 
 CMAKE_BUILD_TYPE="Release"
@@ -398,6 +398,9 @@ src_configure() {
 		-DWITH_RUBBERBAND="$(usex rubberband)"
 		# -DPOSTINSTALL_SCRIPT:PATH=""
 		# -DPOSTCONFIGURE_SCRIPT:PATH=""
+
+		-DWITH_KTX="no"
+		-DWITH_OPENTIMELINEIO="no"
 	)
 
 	if has_version ">=dev-python/numpy-2"; then
