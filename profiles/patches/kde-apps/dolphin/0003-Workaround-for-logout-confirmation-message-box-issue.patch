@@ -1,4 +1,4 @@
-From c9ec2723596a20da0dabc9d6b5a57b9e2cfb4bb4 Mon Sep 17 00:00:00 2001
+From 6fa9e1c53187470ee9579689211e65e603f1d232 Mon Sep 17 00:00:00 2001
 From: "i.Dark_Templar" <darktemplar@dark-templar-archives.net>
 Date: Tue, 7 Apr 2020 19:01:08 +0300
 Subject: [PATCH 3/3] Workaround for logout confirmation message box issue
@@ -9,10 +9,10 @@ Subject: [PATCH 3/3] Workaround for logout confirmation message box issue
  2 files changed, 9 insertions(+)
 
 diff --git a/src/dolphinmainwindow.cpp b/src/dolphinmainwindow.cpp
-index d2f8ce513..8972c17ba 100644
+index bfd13a3dd..c83f8bb55 100644
 --- a/src/dolphinmainwindow.cpp
 +++ b/src/dolphinmainwindow.cpp
-@@ -632,6 +632,12 @@ void DolphinMainWindow::showEvent(QShowEvent *event)
+@@ -630,6 +630,12 @@ void DolphinMainWindow::showEvent(QShowEvent *event)
  
  void DolphinMainWindow::closeEvent(QCloseEvent *event)
  {
@@ -25,7 +25,7 @@ index d2f8ce513..8972c17ba 100644
      // Find out if Dolphin is closed directly by the user or
      // by the session manager because the session is closed
      bool closedByUser = true;
-@@ -749,6 +755,7 @@ void DolphinMainWindow::closeEvent(QCloseEvent *event)
+@@ -747,6 +753,7 @@ void DolphinMainWindow::closeEvent(QCloseEvent *event)
  
      GeneralSettings::setVersion(CurrentDolphinVersion);
      GeneralSettings::self()->save();
@@ -34,10 +34,10 @@ index d2f8ce513..8972c17ba 100644
      KXmlGuiWindow::closeEvent(event);
  }
 diff --git a/src/dolphinmainwindow.h b/src/dolphinmainwindow.h
-index c5ae02926..35b93d58c 100644
+index cc43e88ba..33d5a5876 100644
 --- a/src/dolphinmainwindow.h
 +++ b/src/dolphinmainwindow.h
-@@ -798,6 +798,8 @@ private:
+@@ -816,6 +816,8 @@ private:
  
      KRecentFilesAction *m_recentFiles = nullptr;
  
@@ -47,5 +47,5 @@ index c5ae02926..35b93d58c 100644
  };
  
 -- 
-2.51.2
+2.56.1
 

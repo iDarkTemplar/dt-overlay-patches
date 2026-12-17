@@ -1,24 +1,24 @@
-From 01f2b80898f04fdfe91093a41d1043cb936e5e1d Mon Sep 17 00:00:00 2001
+From 24bfcbe0390344188eb4d72dbd152d3b95881302 Mon Sep 17 00:00:00 2001
 From: "i.Dark_Templar" <darktemplar@dark-templar-archives.net>
 Date: Sat, 30 Mar 2019 18:38:24 +0300
 Subject: [PATCH 1/3] Dolphin: reintroduce information panel without Baloo
 
 This panel is unconfigurable and contains only preview
 ---
- CMakeLists.txt                                | 10 ++---
- src/CMakeLists.txt                            | 37 +++++++------------
- src/dolphinmainwindow.cpp                     |  6 ---
- src/dolphinmainwindow.h                       |  2 -
+ CMakeLists.txt                                | 10 +++---
+ src/CMakeLists.txt                            | 33 ++++++-----------
+ src/dolphinmainwindow.cpp                     |  6 ----
+ src/dolphinmainwindow.h                       |  2 --
  src/panels/information/informationpanel.cpp   |  7 ++++
- .../information/informationpanelcontent.cpp   | 35 ++++++++++++++++++
- .../information/informationpanelcontent.h     |  4 ++
- 7 files changed, 64 insertions(+), 37 deletions(-)
+ .../information/informationpanelcontent.cpp   | 35 +++++++++++++++++++
+ .../information/informationpanelcontent.h     |  4 +++
+ 7 files changed, 62 insertions(+), 35 deletions(-)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index e511dcff2..daf677509 100644
+index e4d27a9c8..52df59862 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -136,15 +136,15 @@ set_package_properties(KF6BalooWidgets PROPERTIES DESCRIPTION "Baloos Widgets"
+@@ -140,15 +140,15 @@ set_package_properties(KF6BalooWidgets PROPERTIES DESCRIPTION "Baloos Widgets"
  if (KF6Baloo_FOUND AND KF6BalooWidgets_FOUND)
      message(STATUS "Baloo packages are found")
      set(HAVE_BALOO TRUE)
@@ -40,10 +40,10 @@ index e511dcff2..daf677509 100644
  if(WIN32)
      set(HAVE_TERMINAL FALSE)
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 80f2f12b1..a0b643441 100644
+index 916fb4142..adb661c12 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
-@@ -216,6 +216,8 @@ target_link_libraries(
+@@ -225,6 +225,8 @@ target_link_libraries(
      Qt6::Concurrent
      Qt6::DBus
      Qt6::Gui
@@ -52,7 +52,7 @@ index 80f2f12b1..a0b643441 100644
      KF6::I18n
      KF6::GuiAddons
      KF6::IconThemes
-@@ -302,6 +304,10 @@ target_sources(dolphinstatic PRIVATE
+@@ -310,6 +312,10 @@ target_sources(dolphinstatic PRIVATE
      trash/dolphintrash.cpp
      filterbar/filterbar.cpp
      kitemviews/kfileitemlisttostring.cpp
@@ -63,15 +63,7 @@ index 80f2f12b1..a0b643441 100644
      panels/places/placespanel.cpp
      panels/panel.cpp
      panels/folders/foldersitemlistwidget.cpp
-@@ -329,6 +335,7 @@ target_sources(dolphinstatic PRIVATE
-     settings/interface/confirmationssettingspage.cpp
-     settings/interface/interfacesettingspage.cpp
-     settings/interface/previewssettingspage.cpp
-+    settings/interface/panelsettingspage.cpp
-     settings/dolphinsettingsdialog.cpp
-     settings/contextmenu/contextmenusettingspage.cpp
-     settings/settingspagebase.cpp
-@@ -371,6 +378,10 @@ target_sources(dolphinstatic PRIVATE
+@@ -380,6 +386,10 @@ target_sources(dolphinstatic PRIVATE
      trash/dolphintrash.h
      filterbar/filterbar.h
      kitemviews/kfileitemlisttostring.h
@@ -82,15 +74,7 @@ index 80f2f12b1..a0b643441 100644
      panels/places/placespanel.h
      panels/panel.h
      panels/folders/foldersitemlistwidget.h
-@@ -398,6 +409,7 @@ target_sources(dolphinstatic PRIVATE
-     settings/interface/confirmationssettingspage.h
-     settings/interface/interfacesettingspage.h
-     settings/interface/previewssettingspage.h
-+    settings/interface/panelsettingspage.h
-     settings/dolphinsettingsdialog.h
-     settings/contextmenu/contextmenusettingspage.h
-     settings/settingspagebase.h
-@@ -420,30 +432,6 @@ target_sources(dolphinstatic PRIVATE
+@@ -430,28 +440,6 @@ target_sources(dolphinstatic PRIVATE
      global.h
  )
  
@@ -100,12 +84,10 @@ index 80f2f12b1..a0b643441 100644
 -        panels/information/informationpanelcontent.cpp
 -        panels/information/pixmapviewer.cpp
 -        panels/information/mediawidget.cpp
--        settings/interface/panelsettingspage.cpp
 -        panels/information/informationpanel.h
 -        panels/information/informationpanelcontent.h
 -        panels/information/pixmapviewer.h
 -        panels/information/mediawidget.h
--        settings/interface/panelsettingspage.h
 -    )
 -
 -    kconfig_add_kcfg_files(dolphinstatic
@@ -121,7 +103,7 @@ index 80f2f12b1..a0b643441 100644
  if(HAVE_KUSERFEEDBACK)
      target_sources(dolphinstatic PRIVATE
          userfeedback/dolphinfeedbackprovider.cpp
-@@ -459,6 +447,7 @@ endif()
+@@ -474,6 +462,7 @@ endif()
  
  kconfig_add_kcfg_files(dolphinstatic
      panels/folders/dolphin_folderspanelsettings.kcfgc
@@ -130,10 +112,10 @@ index 80f2f12b1..a0b643441 100644
      search/dolphin_searchsettings.kcfgc
  )
 diff --git a/src/dolphinmainwindow.cpp b/src/dolphinmainwindow.cpp
-index 72ed98f77..d2f8ce513 100644
+index 3afac5b09..bfd13a3dd 100644
 --- a/src/dolphinmainwindow.cpp
 +++ b/src/dolphinmainwindow.cpp
-@@ -2348,7 +2348,6 @@ void DolphinMainWindow::setupDockWidgets()
+@@ -2394,7 +2394,6 @@ void DolphinMainWindow::setupDockWidgets()
      infoDock->setObjectName(QStringLiteral("infoDock"));
      infoDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
  
@@ -141,7 +123,7 @@ index 72ed98f77..d2f8ce513 100644
      InformationPanel *infoPanel = new InformationPanel(infoDock);
      infoPanel->setCustomContextMenuActions({lockLayoutAction});
      connect(infoPanel, &InformationPanel::urlActivated, this, &DolphinMainWindow::handleUrl);
-@@ -2362,14 +2361,12 @@ void DolphinMainWindow::setupDockWidgets()
+@@ -2408,14 +2407,12 @@ void DolphinMainWindow::setupDockWidgets()
      connect(this, &DolphinMainWindow::requestItemInfo, infoPanel, &InformationPanel::requestDelayedItemInfo);
      connect(this, &DolphinMainWindow::fileItemsChanged, infoPanel, &InformationPanel::slotFilesItemChanged);
      connect(this, &DolphinMainWindow::settingsChanged, infoPanel, &InformationPanel::readSettings);
@@ -156,7 +138,7 @@ index 72ed98f77..d2f8ce513 100644
      actionCollection()
          ->action(QStringLiteral("show_information_panel"))
          ->setWhatsThis(xi18nc("@info:whatsthis",
-@@ -2379,7 +2376,6 @@ void DolphinMainWindow::setupDockWidgets()
+@@ -2425,7 +2422,6 @@ void DolphinMainWindow::setupDockWidgets()
                                "about the items your mouse is hovering over or about the selected "
                                "items. Otherwise it informs you about the currently viewed folder.<nl/>"
                                "For single items a preview of their contents is provided.</para>"));
@@ -164,7 +146,7 @@ index 72ed98f77..d2f8ce513 100644
      infoDock->setWhatsThis(xi18nc("@info:whatsthis",
                                    "<para>This panel "
                                    "provides in-depth information about the items your mouse is "
-@@ -2560,9 +2556,7 @@ void DolphinMainWindow::setupDockWidgets()
+@@ -2619,9 +2615,7 @@ void DolphinMainWindow::setupDockWidgets()
      panelsMenu->setPopupMode(QToolButton::InstantPopup);
      const KActionCollection *ac = actionCollection();
      panelsMenu->addAction(ac->action(QStringLiteral("show_places_panel")));
@@ -175,10 +157,10 @@ index 72ed98f77..d2f8ce513 100644
      panelsMenu->addAction(ac->action(QStringLiteral("show_terminal_panel")));
      panelsMenu->addSeparator();
 diff --git a/src/dolphinmainwindow.h b/src/dolphinmainwindow.h
-index 2c8d444ad..c5ae02926 100644
+index 385582ca7..cc43e88ba 100644
 --- a/src/dolphinmainwindow.h
 +++ b/src/dolphinmainwindow.h
-@@ -18,9 +18,7 @@
+@@ -19,9 +19,7 @@
  #include <kio/fileundomanager.h>
  #include <kxmlguiwindow.h>
  
@@ -189,7 +171,7 @@ index 2c8d444ad..c5ae02926 100644
  #include <QFutureWatcher>
  #include <QIcon>
 diff --git a/src/panels/information/informationpanel.cpp b/src/panels/information/informationpanel.cpp
-index 8adb64ff0..7e28ec48e 100644
+index 35683ea41..f94720d4c 100644
 --- a/src/panels/information/informationpanel.cpp
 +++ b/src/panels/information/informationpanel.cpp
 @@ -16,7 +16,9 @@
@@ -202,7 +184,7 @@ index 8adb64ff0..7e28ec48e 100644
  
  #include <QApplication>
  #include <QMenu>
-@@ -153,6 +155,7 @@ void InformationPanel::showContextMenu(const QPoint &pos)
+@@ -152,6 +154,7 @@ void InformationPanel::showContextMenu(const QPoint &pos)
  {
      QMenu popup(this);
  
@@ -210,7 +192,7 @@ index 8adb64ff0..7e28ec48e 100644
      QAction *previewAction = popup.addAction(i18nc("@action:inmenu", "Preview"));
      previewAction->setIcon(QIcon::fromTheme(QStringLiteral("view-preview")));
      previewAction->setCheckable(true);
-@@ -180,6 +183,8 @@ void InformationPanel::showContextMenu(const QPoint &pos)
+@@ -179,6 +182,8 @@ void InformationPanel::showContextMenu(const QPoint &pos)
      dateformatAction->setChecked(InformationPanelSettings::dateFormat() == static_cast<int>(Baloo::DateFormats::ShortFormat));
  
      popup.addSeparator();
@@ -219,7 +201,7 @@ index 8adb64ff0..7e28ec48e 100644
      const auto actions = customContextMenuActions();
      for (QAction *action : actions) {
          popup.addAction(action);
-@@ -192,6 +197,7 @@ void InformationPanel::showContextMenu(const QPoint &pos)
+@@ -191,6 +196,7 @@ void InformationPanel::showContextMenu(const QPoint &pos)
          return;
      }
  
@@ -227,7 +209,7 @@ index 8adb64ff0..7e28ec48e 100644
      const bool isChecked = action->isChecked();
      if (action == previewAction) {
          InformationPanelSettings::setPreviewsShown(isChecked);
-@@ -214,6 +220,7 @@ void InformationPanel::showContextMenu(const QPoint &pos)
+@@ -213,6 +219,7 @@ void InformationPanel::showContextMenu(const QPoint &pos)
          InformationPanelSettings::setDateFormat(dateFormat);
          m_content->refreshMetaData();
      }
@@ -236,12 +218,12 @@ index 8adb64ff0..7e28ec48e 100644
  
  void InformationPanel::showItemInfo()
 diff --git a/src/panels/information/informationpanelcontent.cpp b/src/panels/information/informationpanelcontent.cpp
-index 285ce3ae9..61655f34c 100644
+index 90ff2adb7..984b08f8d 100644
 --- a/src/panels/information/informationpanelcontent.cpp
 +++ b/src/panels/information/informationpanelcontent.cpp
-@@ -18,11 +18,18 @@
+@@ -16,11 +16,18 @@
+ #include <KSharedConfig>
  #include <KStringHandler>
- #include <QPainterPath>
  
 +#if HAVE_BALOO
 +#else
@@ -258,7 +240,7 @@ index 285ce3ae9..61655f34c 100644
  
  #include <QDialogButtonBox>
  #include <QGesture>
-@@ -51,7 +58,9 @@ InformationPanelContent::InformationPanelContent(QWidget *parent)
+@@ -44,7 +51,9 @@ InformationPanelContent::InformationPanelContent(QWidget *parent)
      , m_preview(nullptr)
      , m_mediaWidget(nullptr)
      , m_nameLabel(nullptr)
@@ -268,7 +250,7 @@ index 285ce3ae9..61655f34c 100644
      , m_metaDataArea(nullptr)
      , m_isVideo(false)
  {
-@@ -101,6 +110,7 @@ InformationPanelContent::InformationPanelContent(QWidget *parent)
+@@ -93,6 +102,7 @@ InformationPanelContent::InformationPanelContent(QWidget *parent)
      const bool previewsShown = InformationPanelSettings::previewsShown();
      m_preview->setVisible(previewsShown);
  
@@ -276,7 +258,7 @@ index 285ce3ae9..61655f34c 100644
      m_metaDataWidget = new Baloo::FileMetaDataWidget(parent);
      m_metaDataWidget->setDateFormat(static_cast<Baloo::DateFormats>(InformationPanelSettings::dateFormat()));
      connect(m_metaDataWidget, &Baloo::FileMetaDataWidget::urlActivated, this, &InformationPanelContent::urlActivated);
-@@ -126,9 +136,12 @@ InformationPanelContent::InformationPanelContent(QWidget *parent)
+@@ -118,9 +128,12 @@ InformationPanelContent::InformationPanelContent(QWidget *parent)
          m_configureLabel->setVisible(false);
          Q_EMIT configurationFinished();
      });
@@ -289,7 +271,7 @@ index 285ce3ae9..61655f34c 100644
      m_metaDataArea->setWidgetResizable(true);
      m_metaDataArea->setFrameShape(QFrame::NoFrame);
  
-@@ -140,9 +153,13 @@ InformationPanelContent::InformationPanelContent(QWidget *parent)
+@@ -132,9 +145,13 @@ InformationPanelContent::InformationPanelContent(QWidget *parent)
      layout->addWidget(m_mediaWidget);
      layout->addWidget(m_nameLabel);
      layout->addWidget(new KSeparator());
@@ -302,8 +284,8 @@ index 285ce3ae9..61655f34c 100644
 +#endif
  
      grabGesture(Qt::TapAndHoldGesture);
- }
-@@ -269,16 +286,20 @@ void InformationPanelContent::refreshPreview()
+ 
+@@ -290,16 +307,20 @@ void InformationPanelContent::refreshPreview()
  
  void InformationPanelContent::configureShownProperties()
  {
@@ -324,7 +306,7 @@ index 285ce3ae9..61655f34c 100644
  }
  
  void InformationPanelContent::showItems(const KFileItemList &items)
-@@ -294,7 +315,9 @@ void InformationPanelContent::showItems(const KFileItemList &items)
+@@ -315,7 +336,9 @@ void InformationPanelContent::showItems(const KFileItemList &items)
      m_preview->setPixmap(QIcon::fromTheme(QStringLiteral("dialog-information")).pixmap(m_preview->height(), m_preview->width()));
      setNameLabelText(i18ncp("@label", "%1 item selected", "%1 items selected", items.count()));
  
@@ -334,7 +316,7 @@ index 285ce3ae9..61655f34c 100644
  
      m_mediaWidget->hide();
  
-@@ -306,13 +329,17 @@ bool InformationPanelContent::eventFilter(QObject *obj, QEvent *event)
+@@ -327,6 +350,7 @@ bool InformationPanelContent::eventFilter(QObject *obj, QEvent *event)
      switch (event->type()) {
      case QEvent::Resize: {
          QResizeEvent *resizeEvent = static_cast<QResizeEvent *>(event);
@@ -342,7 +324,9 @@ index 285ce3ae9..61655f34c 100644
          if (obj == m_metaDataArea->viewport()) {
              // The size of the meta text area has changed. Adjust the fixed
              // width in a way that no horizontal scrollbar needs to be shown.
-             m_metaDataWidget->setFixedWidth(resizeEvent->size().width());
+@@ -334,8 +358,11 @@ bool InformationPanelContent::eventFilter(QObject *obj, QEvent *event)
+         } else if (obj == m_preview) {
+             refreshPixmapViewForItsSize();
          } else if (obj == parent()) {
 +#endif
              adjustWidgetSizes(resizeEvent->size().width());
@@ -352,8 +336,8 @@ index 285ce3ae9..61655f34c 100644
          break;
      }
  
-@@ -320,9 +347,11 @@ bool InformationPanelContent::eventFilter(QObject *obj, QEvent *event)
-         adjustWidgetSizes(parentWidget()->width());
+@@ -345,9 +372,11 @@ bool InformationPanelContent::eventFilter(QObject *obj, QEvent *event)
+         }
          break;
  
 +#if HAVE_BALOO
@@ -364,7 +348,7 @@ index 285ce3ae9..61655f34c 100644
  
      default:
          break;
-@@ -454,7 +483,11 @@ void InformationPanelContent::markOutdatedPreview()
+@@ -444,7 +473,11 @@ void InformationPanelContent::markOutdatedPreview()
  
  KFileItemList InformationPanelContent::items()
  {
@@ -376,7 +360,7 @@ index 285ce3ae9..61655f34c 100644
  }
  
  void InformationPanelContent::slotHasVideoChanged(bool hasVideo)
-@@ -496,7 +529,9 @@ void InformationPanelContent::adjustWidgetSizes(int width)
+@@ -486,7 +519,9 @@ void InformationPanelContent::adjustWidgetSizes(int width)
  
      // The metadata widget also contains a text widget which may return
      // a large preferred width.
@@ -387,10 +371,10 @@ index 285ce3ae9..61655f34c 100644
      // try to increase the preview as large as possible
      m_preview->setSizeHint(QSize(maxWidth, maxWidth));
 diff --git a/src/panels/information/informationpanelcontent.h b/src/panels/information/informationpanelcontent.h
-index e305eddde..e1d5e054a 100644
+index e2de20b4d..27b0be293 100644
 --- a/src/panels/information/informationpanelcontent.h
 +++ b/src/panels/information/informationpanelcontent.h
-@@ -148,10 +148,14 @@ private:
+@@ -158,10 +158,14 @@ private:
      PixmapViewer *m_preview;
      MediaWidget *m_mediaWidget;
      QTextEdit *m_nameLabel;
@@ -404,7 +388,7 @@ index e305eddde..e1d5e054a 100644
 +#endif
  
      bool m_isVideo;
-     QUrl m_disabledPreviewUrl;
+ };
 -- 
-2.51.2
+2.56.1
 

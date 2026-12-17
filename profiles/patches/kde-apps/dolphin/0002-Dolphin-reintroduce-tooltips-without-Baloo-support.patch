@@ -1,4 +1,4 @@
-From 690e9db90ca5cdb4a736babe5bdac09c61900f3a Mon Sep 17 00:00:00 2001
+From e27d201da70b08db4b3d4b07e79bcd4468d7c2ac Mon Sep 17 00:00:00 2001
 From: "i.Dark_Templar" <darktemplar@dark-templar-archives.net>
 Date: Sat, 30 Mar 2019 19:25:50 +0300
 Subject: [PATCH 2/3] Dolphin: reintroduce tooltips without Baloo support
@@ -14,10 +14,10 @@ Tooltips contain only name of item and preview
  6 files changed, 34 insertions(+), 20 deletions(-)
 
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index a0b643441..cb145c1ca 100644
+index adb661c12..cbc84ae2e 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
-@@ -112,6 +112,8 @@ target_sources(dolphinprivate PRIVATE
+@@ -118,6 +118,8 @@ target_sources(dolphinprivate PRIVATE
      views/dolphinview.cpp
      views/dolphinviewactionhandler.cpp
      views/draganddrophelper.cpp
@@ -26,7 +26,7 @@ index a0b643441..cb145c1ca 100644
      views/versioncontrol/updateitemstatesthread.cpp
      views/versioncontrol/versioncontrolobserver.cpp
      views/viewmodecontroller.cpp
-@@ -187,8 +189,6 @@ ecm_qt_declare_logging_category(dolphinprivate
+@@ -195,8 +197,6 @@ ecm_qt_declare_logging_category(dolphinprivate
  
  if(HAVE_BALOO)
      target_sources(dolphinprivate PRIVATE
@@ -36,10 +36,10 @@ index a0b643441..cb145c1ca 100644
          views/tooltips/dolphinfilemetadatawidget.h
          views/tooltips/tooltipmanager.h
 diff --git a/src/settings/viewmodes/generalviewsettingspage.cpp b/src/settings/viewmodes/generalviewsettingspage.cpp
-index d92c89f79..d32580355 100644
+index f6976d62f..faa4d37ed 100644
 --- a/src/settings/viewmodes/generalviewsettingspage.cpp
 +++ b/src/settings/viewmodes/generalviewsettingspage.cpp
-@@ -68,11 +68,9 @@ GeneralViewSettingsPage::GeneralViewSettingsPage(const QUrl &url, QWidget *paren
+@@ -69,11 +69,9 @@ GeneralViewSettingsPage::GeneralViewSettingsPage(const QUrl &url, QWidget *paren
  
      topLayout->addItem(new QSpacerItem(0, Dolphin::VERTICAL_SPACER_HEIGHT, QSizePolicy::Fixed, QSizePolicy::Fixed));
  
@@ -51,7 +51,7 @@ index d92c89f79..d32580355 100644
  
      // 'Show selection marker'
      m_showSelectionToggle = new QCheckBox(i18nc("@option:check", "Show selection marker"));
-@@ -188,9 +186,7 @@ GeneralViewSettingsPage::GeneralViewSettingsPage(const QUrl &url, QWidget *paren
+@@ -199,9 +197,7 @@ GeneralViewSettingsPage::GeneralViewSettingsPage(const QUrl &url, QWidget *paren
  
      connect(m_openArchivesAsFolder, &QCheckBox::toggled, this, &GeneralViewSettingsPage::changed);
      connect(m_autoExpandFolders, &QCheckBox::toggled, this, &GeneralViewSettingsPage::changed);
@@ -61,7 +61,7 @@ index d92c89f79..d32580355 100644
      connect(m_showSelectionToggle, &QCheckBox::toggled, this, &GeneralViewSettingsPage::changed);
      connect(m_renameInline, &QCheckBox::toggled, this, &GeneralViewSettingsPage::changed);
      connect(m_hideXtrashFiles, &QCheckBox::toggled, this, &GeneralViewSettingsPage::changed);
-@@ -210,9 +206,7 @@ void GeneralViewSettingsPage::applySettings()
+@@ -219,9 +215,7 @@ void GeneralViewSettingsPage::applySettings()
      ViewProperties props(m_url); // read current view properties
      const bool useGlobalViewProps = m_globalViewProps->isChecked();
      settings->setGlobalViewProps(useGlobalViewProps);
@@ -71,7 +71,7 @@ index d92c89f79..d32580355 100644
      settings->setShowSelectionToggle(m_showSelectionToggle->isChecked());
      settings->setRenameInline(m_renameInline->isChecked());
      settings->setHideXTrashFile(m_hideXtrashFiles->isChecked());
-@@ -245,9 +239,7 @@ void GeneralViewSettingsPage::loadSettings()
+@@ -254,9 +248,7 @@ void GeneralViewSettingsPage::loadSettings()
      const bool useGlobalViewProps = GeneralSettings::globalViewProps();
      m_openArchivesAsFolder->setChecked(GeneralSettings::browseThroughArchives());
      m_autoExpandFolders->setChecked(GeneralSettings::autoExpandFolders());
@@ -96,12 +96,12 @@ index 77ab004a6..f0a112662 100644
      QCheckBox *m_renameInline = nullptr;
      QCheckBox *m_openArchivesAsFolder = nullptr;
 diff --git a/src/views/dolphinview.cpp b/src/views/dolphinview.cpp
-index 47a5461ff..8c2ad51f7 100644
+index a034adf75..e4c546d3d 100644
 --- a/src/views/dolphinview.cpp
 +++ b/src/views/dolphinview.cpp
-@@ -230,10 +230,8 @@ DolphinView::DolphinView(const QUrl &url, QWidget *parent)
-     KItemListSelectionManager *selectionManager = controller->selectionManager();
-     connect(selectionManager, &KItemListSelectionManager::selectionChanged, this, &DolphinView::slotSelectionChanged);
+@@ -256,10 +256,8 @@ DolphinView::DolphinView(const QUrl &url, QWidget *parent, std::optional<Mode> i
+     connect(m_view->header(), &KItemListHeader::columnWidthChangeFinished, this, &DolphinView::slotHeaderColumnWidthChangeFinished);
+     connect(m_view->header(), &KItemListHeader::sidePaddingChanged, this, &DolphinView::slotSidePaddingWidthChanged);
  
 -#if HAVE_BALOO
      m_toolTipManager = new ToolTipManager(this);
@@ -110,8 +110,8 @@ index 47a5461ff..8c2ad51f7 100644
  
      m_versionControlObserver = new VersionControlObserver(this);
      m_versionControlObserver->setView(this);
-@@ -1382,12 +1380,10 @@ void DolphinView::slotItemHovered(int index)
-         const QPoint pos = m_container->mapToGlobal(itemRect.topLeft().toPoint());
+@@ -1571,12 +1569,10 @@ void DolphinView::showHoveredItem(KItemListContainer *container, const KFileItem
+         const QPoint pos = container->mapToGlobal(itemRect.topLeft().toPoint());
          itemRect.moveTo(pos);
  
 -#if HAVE_BALOO
@@ -123,7 +123,7 @@ index 47a5461ff..8c2ad51f7 100644
      }
  
      Q_EMIT requestItemInfo(item);
-@@ -1962,11 +1958,7 @@ void DolphinView::updateViewState()
+@@ -2227,11 +2223,7 @@ void DolphinView::restoreViewSettingsToDefaults()
  void DolphinView::hideToolTip(const ToolTipManager::HideBehavior behavior)
  {
      if (GeneralSettings::showToolTips()) {
@@ -242,5 +242,5 @@ index 89f947498..00571d2ae 100644
  
  #endif
 -- 
-2.51.2
+2.56.1
 
